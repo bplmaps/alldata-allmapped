@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Boston shoreline, 1630",
+    "description": "Shoreline of the Shawmut Peninsula in 1630",
+    "file": "shoreline_1630.geojson",
+    "enabled": true
+  },
+  {
+    "name": "Boston shoreline, 1795",
+    "description": "Shoreline of the Shawmut Peninsula in 1795",
+    "file": "shoreline_1795.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston shoreline, 1852",
+    "description": "Shoreline of the Shawmut Peninsula in 1852",
+    "file": "shoreline_1852.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston shoreline, 1880",
+    "description": "Shoreline of Greater Boston in 1880",
+    "file": "shoreline_1880.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston shoreline, 1916",
+    "description": "Shoreline of Greater Boston in 1916",
+    "file": "shoreline_1916.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston shoreline, 1934",
+    "description": "Shoreline of Greater Boston in 1934",
+    "file": "shoreline_1934.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston shoreline, 1950",
+    "description": "Shoreline of Greater Boston in 1950",
+    "file": "shoreline_1950.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston shoreline, 1995",
+    "description": "Shoreline of Greater Boston in 1995",
+    "file": "shoreline_1995.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston Neighborhoods",
+    "description": "Contemporary Neighborhoods of Boston",
+    "file": "Boston_Neighborhoods.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston Open Space",
+    "description": "Open Space of Boston",
+    "file": "Boston_Open_Space.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston Public Libraries",
+    "description": "Public Libraries of Boston",
+    "file": "Boston_Public_Libraries.geojson",
+    "enabled": false
+  }
+]
