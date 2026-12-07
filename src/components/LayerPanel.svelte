@@ -99,6 +99,10 @@
 </nav>
 
 <style>
+  .panel {
+    max-height: 500px; /* or any fixed/viewport height like 60vh */
+    overflow-y: auto;
+  }
   .stack-label {
     font-size: 0.75rem;
     color: #7a7a7a;
