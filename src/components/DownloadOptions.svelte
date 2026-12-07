@@ -16,9 +16,13 @@
   let format = $state('png'); // 'png' | 'pdf' (two pages) | 'pdf-combined'
   let pageWidthIn = $state(11);
   let alignmentMarks = $state(false);
+  let separateLayers = $state(false);
   let busy = $state(false);
   let error = $state(null);
   let isPdf = $derived(format !== 'png');
+
+  // Overlay pages in the two-page PDF: one per visible layer, or one in total.
+  let overlayPages = $derived(separateLayers ? overlay.layers.length : 1);
 
   // Printed size of the PDF page in inches.
   let pageSize = $derived.by(() => {
@@ -39,8 +43,9 @@
     try {
       await downloadPdf(overlay, {}, {
         layout: format === 'pdf-combined' ? 'combined' : 'two-page',
-        pageWidthIn,
+        pageWidthIn, 
         alignmentMarks,
+        separateLayers,
       });
     } catch (e) {
       error = e.message ?? String(e);
@@ -59,7 +64,7 @@
       <div class="select">
         <select id="format" bind:value={format}>
           <option value="png">PNG: overlay on map</option>
-          <option value="pdf">PDF: overlay page + map page</option>
+          <option value="pdf">PDF: overlay page(s) + map page (multiple pages)</option>
           <option value="pdf-combined">PDF: overlay on map (one page)</option>
         </select>
       </div>
@@ -94,14 +99,26 @@
   {#if format === 'pdf'}
     <div class="field mt-3 mb-1">
       <label class="checkbox">
+        <input type="checkbox" bind:checked={separateLayers} />
+        Separate each overlay layer onto its own page
+      </label>
+    </div>
+    <div class="field mt-3 mb-1">
+      <label class="checkbox">
         <input type="checkbox" bind:checked={alignmentMarks} />
         Add alignment marks
       </label>
     </div>
     <p class="help">
-      Page 1 is the geodata as vectors on a transparent page; page 2 is the map in the same
-      position, so the pages line up. Alignment marks add a 0.5 in margin with crop marks and
-      registration targets at the corners of both pages.
+      {#if overlayPages === 1}
+        Page 1 is the geodata as vectors on a transparent page; page 2 is the map.
+      {:else}
+        Pages 1–{overlayPages} hold one layer each, top layer first, as vectors on transparent
+        pages; page {overlayPages + 1} is the map.
+      {/if}
+      All pages share the same size and placement, so they line up, and each is bookmarked with
+      its layer's name. Hidden layers get no page. Alignment marks add a 0.5 in margin with
+      crop marks and registration targets at the corners of every page.
     </p>
   {:else if format === 'pdf-combined'}
     <p class="help">One page with the map and the geodata on top. The geodata stays as vectors.</p>

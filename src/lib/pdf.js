@@ -65,18 +65,29 @@ function mapImageJpeg(background) {
 
 /**
  * Build a PDF and download it. Two layouts:
- *   'two-page' (default): page 1 is the geodata as vector paths on a transparent
- *     page (the overlay); page 2 is the map image. Both pages share the same size
- *     and placement, so they register exactly when layered or printed. With
- *     `alignmentMarks`, a margin is added and crop marks and registration targets
- *     are drawn at the corners of both pages.
+ *   'two-page' (default): the geodata as vector paths on transparent overlay
+ *     page(s), then the map image on the last page. All pages share the same size
+ *     and placement, so they register exactly when layered or printed.
+ *     - `separateLayers`: one overlay page per layer, top layer first (the order
+ *       of `overlay.layers`); otherwise all layers share one overlay page.
+ *     - `alignmentMarks`: adds a margin with crop marks and registration targets
+ *       at the corners of every page.
+ *     Each page gets a bookmark naming its layer(s), and the document's Subject
+ *     lists the pages.
  *   'combined': one page with the map image and the vector overlay on top.
  * `pageWidthIn` is the map's printed width in inches; its height follows the map.
+ * `overlay.layers` holds only the visible layers, so hidden layers get no page.
  */
 export async function downloadPdf(
   overlay,
   style,
-  { layout = 'two-page', pageWidthIn = 11, alignmentMarks = false, filename } = {},
+  {
+    layout = 'two-page',
+    pageWidthIn = 11,
+    alignmentMarks = false,
+    separateLayers = false,
+    filename,
+  } = {},
 ) {
   // Load the PDF libraries only when needed, keeping the initial page light.
   const [{ jsPDF }, { svg2pdf }, background] = await Promise.all([
@@ -104,16 +115,32 @@ export async function downloadPdf(
     return;
   }
 
-  doc.setProperties({ title: 'GeoJSON overlay', subject: 'Page 1: overlay. Page 2: map.' });
+// One overlay page per layer, or a single page with all of them.
+  const pages = separateLayers
+    ? overlay.layers.map((layer) => ({ title: layer.name, overlay: { ...overlay, layers: [layer] } }))
+    : [{ title: overlay.layers.map((l) => l.name).join(', '), overlay }];
+  const titles = [...pages.map((p) => p.title), 'Map'];
 
-  // Page 1: vector overlay on a transparent page.
-  await drawVectorOverlay(doc, svg2pdf, overlay, style, m, m, pw, ph);
-  if (marks) drawAlignmentMarks(doc, m, pw, ph);
+  doc.setProperties({
+    title: 'GeoJSON overlay',
+    subject: titles.map((t, i) => `Page ${i + 1}: ${t}`).join('. ') + '.',
+  });
 
-  // Page 2: the map image, in the same position.
+  // Overlay pages: vector geodata on transparent pages.
+  for (const [i, page] of pages.entries()) {
+    if (i > 0) doc.addPage([pageW, pageH], orientation);
+    await drawVectorOverlay(doc, svg2pdf, page.overlay, style, m, m, pw, ph);
+    if (marks) drawAlignmentMarks(doc, m, pw, ph);
+  }
+
+  // Last page: the map image, in the same position.
   doc.addPage([pageW, pageH], orientation);
   doc.addImage(jpeg, 'JPEG', m, m, pw, ph);
   if (marks) drawAlignmentMarks(doc, m, pw, ph);
 
-  doc.save(filename ?? 'geojson-overlay-2-page.pdf');
+  // A bookmark per page, and open with the bookmarks panel showing.
+  titles.forEach((title, i) => doc.outline.add(null, title, { pageNumber: i + 1 }));
+  doc.setDisplayMode('fullpage', 'single', 'UseOutlines');
+
+  doc.save(filename ?? (separateLayers ? 'geojson-overlay-by-layer.pdf' : 'geojson-overlay-2-page.pdf'));
 }

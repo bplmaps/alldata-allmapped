@@ -210,7 +210,7 @@ export class LayerStore {
     const layers = this.readyLayers
       .map((l) => ({ l, result: this.#results.get(`${mapInfo.url}|${l.id}`) }))
       .filter(({ result }) => result)
-      .map(({ l, result }) => ({ color: l.color, width: l.width, svg: result.svg }));
+      .map(({ l, result }) => ({ name: l.name, color: l.color, width: l.width, svg: result.svg }));
     return layers.length ? { map: mapInfo.map, layers } : null;
   }
 
