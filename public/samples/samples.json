@@ -64,5 +64,18 @@
     "description": "Public Libraries of Boston",
     "file": "Boston_Public_Libraries.geojson",
     "enabled": false
+  },
+  {
+    "name": "Boston Public Schools",
+    "description": "Public Schools in Boston",
+    "file": "Boston_public_schools.geojson",
+    "enabled": false
+  },
+  {
+    "name": "Boston Non-Public Schools",
+    "description": "Non-Public Schools in Boston",
+    "file": "Boston_non_public_schools.geojson",
+    "enabled": false
   }
+
 ]
