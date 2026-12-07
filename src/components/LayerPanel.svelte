@@ -45,7 +45,7 @@
 
   {#if tab === 'all'}
     {#if store.stackLayers.length}
-      <div class="layer-list" use:sortable={{ enabled: reorderable, onMove: (from, to) => store.move(from, to) }}>
+      <div class="layer-list scrollable-list" use:sortable={{ enabled: reorderable, onMove: (from, to) => store.move(from, to) }}>
         {#each store.stackLayers as layer, i (layer.id)}
           <LayerRow
             {layer}
@@ -71,9 +71,10 @@
       </div>
     {/if}
   {:else}
-    {#each tabLayers as layer (layer.id)}
-      <LayerRow {layer} {store} mode="library" />
-    {:else}
+    <div class="scrollable-list">
+      {#each tabLayers as layer (layer.id)}
+        <LayerRow {layer} {store} mode="library" />
+      {:else}
       <div class="panel-block empty">
         {#if tab === 'upload'}
           No files added yet.
@@ -83,7 +84,8 @@
           No sample layers found (public/samples/samples.json).
         {/if}
       </div>
-    {/each}
+      {/each}
+    </div>
   {/if}
 
   <div class="panel-block">
@@ -99,8 +101,8 @@
 </nav>
 
 <style>
-  .panel {
-    max-height: 500px; /* or any fixed/viewport height like 60vh */
+  .scrollable-list {
+    max-height: 300px; /* or any fixed/viewport height like 60vh */
     overflow-y: auto;
   }
   .stack-label {
